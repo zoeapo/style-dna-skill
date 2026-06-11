@@ -29,9 +29,15 @@ Default to analysis and prompt writing only. Do not call image-generation APIs u
    - texture, grain, distress, print method, and edge quality
    - symbolic details such as bursts, halos, ornaments, or repeated motifs
 5. Distinguish `must_preserve` from `editable_variables`.
-6. Output a valid JSON prompt as the default final artifact.
-7. Add a short note explaining why JSON strengthens the constraint.
-8. Add 3-5 V2 correction switches for the next generation attempt.
+6. Add reusable style-library fields when producing the JSON prompt:
+   - `schema_version`, `style_name`, and `style_slug` for versioning and storage.
+   - `style_fidelity_anchors` for the few non-negotiable visual signatures.
+   - `source_content_to_avoid` for reference-specific content that should not be copied.
+   - `do` and `avoid` for practical generation rules.
+   - `examples` when the user wants a reusable template, prompt package, or style library entry.
+7. Output a valid JSON prompt as the default final artifact.
+8. Add a short note explaining why JSON strengthens the constraint.
+9. Add 3-5 V2 correction switches for the next generation attempt.
 
 ## Output Format
 
@@ -53,13 +59,30 @@ Use this structure for most `/style-dna` requests:
 **JSON Prompt**
 ```json
 {
+  "schema_version": "style_dna_v1.1",
+  "style_name": "",
+  "style_slug": "",
   "task": "style_transfer_from_reference",
   "style_goal": {},
   "reference_diagnosis": {},
+  "style_fidelity_anchors": [],
+  "visual_lock_spec": {
+    "composition": {},
+    "typography": {},
+    "color": {},
+    "texture": {},
+    "symbols": {}
+  },
   "must_preserve": {},
   "editable_variables": {},
+  "source_content_to_avoid": [],
   "forbidden_changes": [],
-  "final_prompt": ""
+  "do": [],
+  "avoid": [],
+  "final_prompt": "",
+  "negative_prompt": "",
+  "examples": [],
+  "v2_correction_switches": []
 }
 ```
 
@@ -82,6 +105,11 @@ If the user asks for a reusable template, leave editable fields as placeholders.
 - Composition must include aspect ratio, subject view, subject scale, subject position, negative space, and focal point.
 - Distinguish analysis from copying. Preserve visual structure, not the original brand, logo, copyrighted character, or exact proprietary artwork unless the user owns it or explicitly has rights.
 - Do not mistake content for style. The transferable style is usually the way the subject is lit, framed, colored, textured, titled, and paced.
+- Keep `style_fidelity_anchors` short and selective: 5-9 visual signatures that must survive across different subjects.
+- Use `source_content_to_avoid` to block copying the reference image's person, brand, logo, exact text, proprietary layout, or other non-transferable source content.
+- Use `do` for positive generation rules and `avoid` for style drift risks. Keep both practical and visually testable.
+- Use `examples` only when reuse matters. For one-off image generation, keep it empty or include one compact example.
+- Use `schema_version`, `style_name`, and `style_slug` so good style prompts can become a searchable style library rather than isolated one-off outputs.
 - When analyzing a reference image, do not claim exact hex colors, fonts, or dimensions unless directly provided. Use approximate descriptions.
 - Do not promise one-shot success. Frame the JSON as a stronger V1/V2 control surface, not a guarantee.
 
