@@ -1,0 +1,6 @@
+interface:
+  display_name: "Style DNA"
+  short_description: "用 /style-dna 从参考图生成 JSON 风格锁定提示词"
+  default_prompt: |-
+    /style-dna
+    请分析这张参考图的风格目标，必要时对比失败生成图，输出 Visual Lock Spec，并生成可套用到新需求的 JSON 风格迁移 prompt：
